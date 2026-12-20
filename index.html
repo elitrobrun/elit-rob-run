@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELIT | ROB RUN – Başlangıç ve Genel Oyun Rehberi (01–10)</title>
+  <!-- Google Fonts: Chakra Petch, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ================================
+       TASARIM SİSTEMİ & DEĞİŞKENLER
+       ================================ */
+    :root {
+      --bg-base: #09090b;
+      --bg-surface: #111116;
+      --bg-elevated: #181820;
+      --bg-hover: #22222e;
+      --border: #272734;
+      --border-strong: #3a3a4c;
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --gold-dim: rgba(234, 179, 8, 0.14);
+
+      --purple: #7c3aed;
+      --purple-bright: #a855f7;
+      --purple-dim: rgba(124, 58, 237, 0.16);
+
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+
+      --sidebar-w: 286px;
+      --header-h: 68px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 88% 8%, rgba(124, 58, 237, 0.10), transparent 36%),
+        radial-gradient(circle at 12% 18%, rgba(234, 179, 8, 0.07), transparent 34%),
+        var(--bg-base);
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #2c2c3a; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* ================================
+       UYGULAMA İSKELETİ
+       ================================ */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: rgba(17, 17, 22, 0.96);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 60;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .brand-logo-wrap {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .brand-text-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-text-title span {
+      color: var(--gold-bright);
+    }
+
+    .brand-text-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .sidebar-progress {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(24, 24, 32, 0.55);
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 7px;
+      background: #23232f;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--purple-bright));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 28px;
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-group-title {
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      padding: 4px 10px 6px;
+      font-weight: 600;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(124, 58, 237, 0.10));
+      border-color: rgba(234, 179, 8, 0.35);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #20202b;
+      color: var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--gold);
+      color: #09090b;
+    }
+
+    .nav-item.is-done .nav-done-dot {
+      opacity: 1;
+    }
+
+    .nav-item-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-done-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      opacity: 0;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+      transition: opacity var(--transition);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 50;
+      backdrop-filter: blur(2px);
+    }
+
+    /* Main Area */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: var(--header-h);
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 24px;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 14px 0 38px;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.14);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      max-height: 360px;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+      z-index: 80;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-hit {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background var(--transition);
+    }
+
+    .search-hit:last-child { border-bottom: none; }
+    .search-hit:hover { background: var(--bg-hover); }
+
+    .search-hit-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .search-hit-snippet {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #09090b;
+    }
+    .btn-gold:hover {
+      background: var(--gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.25);
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: #fff;
+    }
+    .btn-purple:hover {
+      background: var(--purple-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .btn-emerald:hover {
+      background: var(--emerald);
+      color: #09090b;
+    }
+
+    .btn-emerald.done {
+      background: var(--emerald);
+      color: #09090b;
+    }
+
+    /* Content Container */
+    .content-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlide 0.26s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-gold { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid rgba(234, 179, 8, 0.3); }
+    .badge-purple { background: var(--purple-dim); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .badge-emerald { background: var(--emerald-dim); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-red { background: var(--red-dim); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-neutral { background: #22222d; color: var(--text-secondary); border: 1px solid var(--border); }
+
+    /* Hero */
+    .hero-card {
+      position: relative;
+      background: linear-gradient(135deg, #13131b 0%, #191526 55%, #161412 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 34px 32px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.25), transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      bottom: -80px;
+      left: 10%;
+      width: 280px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.16), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 12px 0 12px;
+      color: var(--text-primary);
+    }
+
+    .hero-title .accent { color: var(--gold-bright); }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      margin-bottom: 22px;
+      max-width: 680px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Section Headers */
+    .chapter-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .chapter-header.purple-accent {
+      border-left-color: var(--purple-bright);
+    }
+
+    .chapter-title {
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      margin-top: 8px;
+      line-height: 1.2;
+    }
+
+    .chapter-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 6px;
+      max-width: 760px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .card-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .card-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .block-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin: 26px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+    }
+
+    .block-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .block-title.purple::before { background: var(--purple-bright); }
+    .block-title.red::before { background: var(--red); }
+    .block-title.emerald::before { background: var(--emerald); }
+
+    /* Critical Alerts */
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 0.9rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 14px 0;
+    }
+
+    .alert-gold { border-color: rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); }
+    .alert-red { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.09); }
+    .alert-purple { border-color: rgba(168, 85, 247, 0.45); background: rgba(124, 58, 237, 0.11); }
+    .alert-emerald { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); }
+
+    .alert-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      font-size: 0.92rem;
+    }
+
+    /* Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 18px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #09090b;
+      border-color: var(--gold);
+    }
+
+    .tab-btn.purple-tab.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple-bright);
+    }
+
+    /* Chapter Cards on Home */
+    .mod-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+    }
+
+    .mod-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      background: var(--bg-elevated);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .mod-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mod-card-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .mod-card-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Lists */
+    .styled-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .styled-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .styled-list li strong { color: var(--text-primary); }
+
+    .styled-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    .styled-list.purple li::before { background: var(--purple-bright); }
+    .styled-list.emerald li::before { background: var(--emerald); }
+    .styled-list.red li::before { background: var(--red); }
+
+    /* Timeline */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .timeline-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timeline-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .timeline-step-text {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Interactive Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.88rem;
+    }
+
+    .check-row:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-row.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Schematic Map (Ch 03) */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 110px repeat(3, minmax(0, 1fr)) 110px;
+      grid-template-rows: auto auto;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .map-zone {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      min-height: 86px;
+    }
+
+    .map-zone:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .map-zone.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(124, 58, 237, 0.12));
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+    }
+
+    .map-zone.north { grid-column: 2 / 5; grid-row: 1; }
+    .map-zone.west-bridge { grid-column: 1; grid-row: 2; border-style: dashed; }
+    .map-zone.west { grid-column: 2; grid-row: 2; }
+    .map-zone.center { grid-column: 3; grid-row: 2; }
+    .map-zone.east { grid-column: 4; grid-row: 2; }
+    .map-zone.east-bridge { grid-column: 5; grid-row: 2; border-style: dashed; }
+
+    .map-zone-name { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 0.96rem; }
+    .map-zone-dir { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Accordion */
+    .accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .acc-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .acc-trigger {
+      width: 100%;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      transition: background var(--transition);
+    }
+
+    .acc-trigger:hover { background: var(--bg-hover); }
+
+    .acc-chevron {
+      transition: transform var(--transition);
+      flex-shrink: 0;
+      color: var(--gold-bright);
+    }
+
+    .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+    .acc-body {
+      display: none;
+      padding: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .acc-item.open .acc-body { display: block; }
+
+    /* Copy Phrase Cards (Ch 10) */
+    .phrase-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .phrase-btn:hover { border-color: var(--gold); background: var(--bg-elevated); }
+    .phrase-copy-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #23232f;
+      color: var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    /* Interactive Tools Inputs */
+    .input-field {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--gold); }
+
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .counter-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .counter-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+    /* ELIT Slogan Box */
+    .slogan-box {
+      margin-top: 26px;
+      padding: 18px 22px;
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.11), rgba(124, 58, 237, 0.12));
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .slogan-text {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold-bright);
+    }
+
+    /* Footer Navigation */
+    .chapter-footer-nav {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Highlight when jumped from search */
+    .search-pulse {
+      animation: pulseGold 1.4s ease;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: none; }
+      40% { box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.45); }
+    }
+
+    /* ================================
+       RESPONSIVE
+       ================================ */
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main-area {
+        margin-left: 0;
+      }
+      .mobile-menu-btn {
+        display: flex;
+      }
+      .content-container {
+        padding: 18px 16px 54px;
+      }
+      .topbar {
+        padding: 0 14px;
+      }
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .map-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .map-zone.north, .map-zone.west-bridge, .map-zone.west,
+      .map-zone.center, .map-zone.east, .map-zone.east-bridge {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .print-btn-text { display: none; }
+    }
+
+    /* ================================
+       YAZDIR / PDF STİLİ
+       ================================ */
+    @media print {
+      .sidebar, .topbar, .chapter-footer-nav, .hero-actions, .filter-tabs, .toast, .btn {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .main-area {
+        margin-left: 0 !important;
+      }
+      .content-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .card, .card-elevated, .chapter-header, .alert, .acc-item, .hero-card, table, .table-wrap {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+      }
+      .acc-body {
+        display: block !important;
+      }
+      .view-section.active {
+        display: block !important;
+      }
+      th {
+        background: #eee !important;
+        color: #000 !important;
+      }
+      .hero-title, .chapter-title, .block-title, .card-title, p, li, td {
+        color: #111 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MOBİL ARKAPLAN -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- SOL KENAR ÇUBUĞU -->
+    <aside id="sidebar" class="sidebar" aria-label="Ana Navigasyon">
+      <div class="sidebar-brand" data-nav="home">
+        <div class="brand-logo-wrap">
+          <!-- Maskotsuz Geometrik Siyah-Altın-Beyaz-Mor ELIT Arması -->
+          <svg viewBox="0 0 64 64" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ELIT Arması">
+            <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="#111116" stroke="#eab308" stroke-width="2.5" />
+            <polygon points="32,9 52,21 52,43 32,55 12,43 12,21" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 3" />
+            <path d="M21 20 H43 V26 H27 V30 H39 V35 H27 V39 H43 V45 H21 Z" fill="#f4f4f5" />
+            <polygon points="32,12 36,16 32,20 28,16" fill="#eab308" />
+            <polygon points="44,44 48,40 48,46" fill="#a855f7" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-text-title">ELIT <span>| ROB RUN</span></div>
+          <div class="brand-text-sub">Genel Oyun Rehberi</div>
+        </div>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-label-row">
+          <span>Rehber İlerlemesi</span>
+          <span id="progressText" class="font-mono">0 / 10</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <button class="nav-item active" data-nav="home">
+            <span class="nav-num">★</span>
+            <span class="nav-item-text">Genel Bakış (Dashboard)</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Temel Bilgiler (01–03)</div>
+          <button class="nav-item" data-nav="ch01"><span class="nav-num">01</span><span class="nav-item-text">Oyuna Giriş & Temeller</span><span class="nav-done-dot"></span></button>
+          <button class="nav-item" data-nav="ch02"><span class="nav-num">02</span><span class="nav-item-text">Karakter, Envanter & Eşya</span><span class="nav-done-dot"></span></button>
+          <button class="nav-item" data-nav="ch03"><span class="nav-num">03</span><span class="nav-item-text">Harita, Bölgeler & Noktalar</span><span class="nav-done-dot"></span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Ekonomi & Sistem (04–05)</div>
+          <button class="nav-item" data-nav="ch04"><span class="nav-num">04</span><span class="nav-item-text">Para Kazanma & Ekonomi</span><span class="nav-done-dot"></span></button>
+          <button class="nav-item" data-nav="ch05"><span class="nav-num">05</span><span class="nav-item-text">Black Market & Takas</span><span class="nav-done-dot"></span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Soygun & Operasyon (06–09)</div>
+          <button class="nav-item" data-nav="ch06"><span class="nav-num">06</span><span class="nav-item-text">Soygun Mantığı & Kaçış</span><span class="nav-done-dot"></span></button>
+          <button class="nav-item" data-nav="ch07"><span class="nav-num">07</span><span class="nav-item-text">Temel & Küçük Soygunlar</span><span class="nav-done-dot"></span></button>
+          <button class="nav-item" data-nav="ch08"><span class="nav-num">08</span><span class="nav-item-text">Orta Seviye Soygunlar</span><span class="nav-done-dot"></span></button>
+          <button class="nav-item" data-nav="ch09"><span class="nav-num">09</span><span class="nav-item-text">Büyük Soygunlar & Özel Ops</span><span class="nav-done-dot"></span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Klan & Strateji (10)</div>
+          <button class="nav-item" data-nav="ch10"><span class="nav-num">10</span><span class="nav-item-text">İleri Taktikler & Ekip</span><span class="nav-done-dot"></span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">İnteraktif Araçlar</div>
+          <button class="nav-item" data-nav="tools"><span class="nav-num" style="color:#d8b4fe;">⚙</span><span class="nav-item-text">Hesaplayıcı & Takip Araçları</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ANA ALAN -->
+    <div class="main-area">
+      <!-- ÜST BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Menüyü Aç">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="globalSearch" type="search" class="search-input" placeholder="Rehberde ara... (örn: Drill, Fence, Bank, Jammer)" autocomplete="off" />
+            <div id="searchResults" class="search-results"></div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-outline" onclick="window.print()" title="Sayfayı Yazdır veya PDF olarak kaydet">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span class="print-btn-text">Yazdır / PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- İÇERİK -->
+      <main class="content-container">
+
+        <!-- =========================================
+             ANA SAYFA / GENEL BAKIŞ
+             ========================================= -->
+        <section id="view-home" class="view-section active">
+          <div class="hero-card">
+            <div class="hero-inner">
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <span class="badge badge-gold">ELIT CLAN</span>
+                <span class="badge badge-purple">ROB RUN • 01–10</span>
+              </div>
+              <h1 class="hero-title">ELIT <span class="accent">| ROB RUN</span> – Başlangıç ve Genel Oyun Rehberi</h1>
+              <p class="hero-desc">
+                Looty Bay sokaklarından büyük operasyonlara kadar; temel oyun mekanikleri, envanter ve ekonomi yönetimi, Black Market takas tarifleri, küçük–orta–büyük soygun planları ve ELIT ekip koordinasyonu tek çatı altında.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-gold" data-nav="ch01">Rehbere Başla (01) →</button>
+                <button class="btn btn-purple" data-nav="tools">İnteraktif Araçlar</button>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="block-title red">4 Altın Hayatta Kalma Kuralı</h2>
+          <div class="grid-2">
+            <div class="alert alert-red" style="margin:0;">
+              <div>
+                <div class="alert-title" style="color:#fca5a5;">1. Maskeyi Çıkarmak Yetmez</div>
+                <p style="font-size:0.86rem; color:var(--text-secondary);">Maskeyi çıkarmak suçlu statüsünü tek başına kaldırmaz. Yeniden sivil olmak için <strong>Looty Bay'den ayrılmalısın</strong>.</p>
+              </div>
+            </div>
+            <div class="alert alert-gold" style="margin:0;">
+              <div>
+                <div class="alert-title" style="color:var(--gold-bright);">2. Tezgâhtaki Parayı Hemen Al</div>
+                <p style="font-size:0.86rem; color:var(--text-secondary);">Fence satışından sonra para tezgâhta kalır. Hemen almazsan <strong>diğer oyuncular çalabilir</strong> veya polis el koyabilir.</p>
+              </div>
+            </div>
+            <div class="alert alert-purple" style="margin:0;">
+              <div>
+                <div class="alert-title" style="color:#d8b4fe;">3. Dolu vs Boş Ekipman Farkı</div>
+                <p style="font-size:0.86rem; color:var(--text-secondary);">Action Camera, USB Hacking Tool, Code Tablet ve Deposit Box Keys gibi eşyaları <strong>bilmeden satma</strong>; boş hâli takas şartını karşılamaz.</p>
+              </div>
+            </div>
+            <div class="alert alert-red" style="margin:0;">
+              <div>
+                <div class="alert-title" style="color:#fca5a5;">4. Grand Hotel Sergi Aracı (Jammer)</div>
+                <p style="font-size:0.86rem; color:var(--text-secondary);">19 Aralık 2026 itibarıyla incelenen topluluk rehberlerinde <strong>Jammer</strong>'ın normal ganimet/takasla elde edilemediği ve araç soygununun tamamlanamadığı belirtiliyor. Kaynak harcama.</p>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="block-title">Rehber Modülleri (01–10)</h2>
+          <div class="filter-tabs" id="homeFilters">
+            <button class="tab-btn active" data-filter="all">Tümü (10)</button>
+            <button class="tab-btn" data-filter="temel">Temel Bilgiler</button>
+            <button class="tab-btn" data-filter="ekonomi">Ekonomi & Takas</button>
+            <button class="tab-btn" data-filter="soygun">Soygunlar</button>
+            <button class="tab-btn" data-filter="ekip">Ekip Yönetimi</button>
+          </div>
+
+          <div class="grid-3" id="moduleGrid">
+            <!-- JS tarafından doldurulacak -->
+          </div>
+
+          <h2 class="block-title purple">İnteraktif Araçlar Kısayolları</h2>
+          <div class="grid-3">
+            <button class="mod-card" data-nav="tools">
+              <div class="mod-card-top"><span class="badge badge-gold">HESAPLAYICI</span></div>
+              <div class="mod-card-title">Notoriety Fence Hesaplayıcısı</div>
+              <div class="mod-card-desc">Seviye 1–5 bonuslarıyla Fence satış kazancını ve farkını anında hesapla.</div>
+            </button>
+            <button class="mod-card" data-nav="tools">
+              <div class="mod-card-top"><span class="badge badge-purple">STOK TAKİBİ</span></div>
+              <div class="mod-card-title">Suspicious Door Takas Listesi</div>
+              <div class="mod-card-desc">Drill, Glass Cutter, Armory ve Gold Vault kartı malzemelerini +/- ile takip et.</div>
+            </button>
+            <button class="mod-card" data-nav="tools">
+              <div class="mod-card-top"><span class="badge badge-emerald">TABLO</span></div>
+              <div class="mod-card-title">Soygun Karşılaştırma Tablosu</div>
+              <div class="mod-card-desc">Küçük, Orta ve Büyük hedefleri ekipman, alarm ve alıcı bilgisiyle karşılaştır.</div>
+            </button>
+          </div>
+
+          <div class="alert alert-gold" style="margin-top:24px;">
+            <div>
+              <div class="alert-title" style="color:var(--gold-bright);">Güncelleme Notu</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Not: Oyun ekonomisi, harita, tarifler ve Wipe tarihleri güncellemelerle değişebilir. Büyük harcama veya takas öncesinde oyun içinden güncel bilgileri kontrol edin.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 01
+             ========================================= -->
+        <section id="view-ch01" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 01 • TEMEL BİLGİLER</span>
+              <h1 class="chapter-title">Oyuna Giriş ve Temel Bilgiler</h1>
+              <p class="chapter-subtitle">ROB RUN dünyasına hoş geldin! Looty Bay şehrinde suç, ticaret, polislik, para kazanma ve kendi düzenini kurma üzerine kurulu çok oyunculu oyun rehberi.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch01">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <h2 class="block-title">1. Oyunun Temel Mantığı & İlerleme Yolları</h2>
+          <div class="card">
+            <ul class="styled-list">
+              <li>Suç işleyerek ve soygun yaparak para kazanmak.</li>
+              <li>Şehirdeki değerli eşyaları toplayıp satmak.</li>
+              <li>Yasal veya yasa dışı ticaret yapmak.</li>
+              <li>Polis olarak görev yapmak.</li>
+              <li>Arazi edinmek ve kendi üssünü kurmak.</li>
+              <li>Üretim yaparak gelir elde etmek.</li>
+              <li>Ekip kurarak daha büyük hedeflere ulaşmak.</li>
+            </ul>
+            <p style="margin-top:12px; font-size:0.88rem; color:var(--gold-bright);"><strong>Önemli:</strong> Çok para kazanmak kadar, kazandığın parayı kaybetmemek de önemlidir.</p>
+          </div>
+
+          <h2 class="block-title emerald">2. Oyundaki 3 Temel Rol</h2>
+          <div class="grid-3">
+            <div class="card" style="border-top:3px solid var(--emerald);">
+              <div class="card-title" style="color:#6ee7b7;">Civilian (Sivil)</div>
+              <ul class="styled-list emerald">
+                <li>Şehre sivil olarak başlayabilirsin.</li>
+                <li>Şehri maskesiz keşfedebilirsin.</li>
+                <li>Eşyalarını ve çevreni kontrol edebilirsin.</li>
+                <li>Soygun yapmadıkça suçlu statüsünde olmazsın.</li>
+                <li>Bankacılık işlemlerini gerçekleştirebilirsin.</li>
+              </ul>
+            </div>
+            <div class="card" style="border-top:3px solid var(--red);">
+              <div class="card-title" style="color:#fca5a5;">Criminal (Suçlu)</div>
+              <ul class="styled-list red">
+                <li>Şehir içerisinde maskeni takınca geçilir.</li>
+                <li>Soygun yapar ve değerli eşya toplarsın.</li>
+                <li>Polis ve diğer suçlular tarafından hedef alınırsın.</li>
+                <li>Yakalanma/ölümde eşya kaybı riski vardır.</li>
+                <li><strong>Uyarı:</strong> Maskeyi çıkarmak tek başına sivil yapmaz; Looty Bay'den ayrılmalısın.</li>
+              </ul>
+            </div>
+            <div class="card" style="border-top:3px solid var(--purple-bright);">
+              <div class="card-title" style="color:#d8b4fe;">Police (Polis)</div>
+              <ul class="styled-list purple">
+                <li>Suçluları takip edebilir ve soygunlara müdahale edebilirsin.</li>
+                <li>Şehirde güvenliği sağlarsın.</li>
+                <li>Polis merkezinden başvuru yapılır.</li>
+                <li>Başvuru için <strong>boş kontenjan</strong> bulunması gerekir.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h2 class="block-title">3. Oyunun 3 Ana Bölgesi</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-title">Lenny's Motel</div>
+              <p style="font-size:0.86rem; color:var(--text-secondary);">Black Market burada bulunur. Suspicious Door üzerinden özel takaslar yapılır. Başlangıç aşamasında önemli bir merkezdir.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">Looty Bay</div>
+              <p style="font-size:0.86rem; color:var(--text-secondary);">Oyunun ana şehir bölgesidir. Soygunlar burada yapılır; polis ve suçluların karşılaşma, eşya toplama ve satış merkezidir.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">Settlements (Yerleşim)</div>
+              <p style="font-size:0.86rem; color:var(--text-secondary);">Arazi edinip kendi üssünü kurabileceğin, üretim ve depolama sistemlerinden yararlanabileceğin gelişim bölgeleridir.</p>
+            </div>
+          </div>
+
+          <h2 class="block-title">4. Para Kazanma Yöntemleri (6 Yol)</h2>
+          <div class="grid-3">
+            <div class="card"><div class="card-title">1. Eşya Toplamak</div><p style="font-size:0.85rem; color:var(--text-secondary);">Çöp kutuları ve ganimet noktalarından satılabilir eşya bulma.</p></div>
+            <div class="card"><div class="card-title">2. Soygun Yapmak</div><p style="font-size:0.85rem; color:var(--text-secondary);">Mağazalar, evler ve büyük hedeflerde ganimet toplama.</p></div>
+            <div class="card"><div class="card-title">3. Eşya Satmak</div><p style="font-size:0.85rem; color:var(--text-secondary);">Değerli eşyaları Fence gibi alıcılara satma.</p></div>
+            <div class="card"><div class="card-title">4. Kargo Ticareti</div><p style="font-size:0.85rem; color:var(--text-secondary);">Normal eşya satışından farklı olan kargo taşıma ve satışı.</p></div>
+            <div class="card"><div class="card-title">5. Üretim Yapmak</div><p style="font-size:0.85rem; color:var(--text-secondary);">Kendi arazini ve üretim ekipmanlarını geliştirerek gelir elde etme.</p></div>
+            <div class="card"><div class="card-title">6. Polislik</div><p style="font-size:0.85rem; color:var(--text-secondary);">Suç işlemek istemeyenler için polis rolüyle görev yapma.</p></div>
+          </div>
+
+          <h2 class="block-title purple">5. Soygun Sistemi Temel Mantığı (10 Adım)</h2>
+          <div class="timeline-grid">
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 01</span><span class="timeline-step-text">Hedef belirle</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 02</span><span class="timeline-step-text">Ekipman hazırla</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 03</span><span class="timeline-step-text">Önceden keşfet</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 04</span><span class="timeline-step-text">Giriş/kaçış rotası</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 05</span><span class="timeline-step-text">Maske tak</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 06</span><span class="timeline-step-text">Soygunu gerçekleştir</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 07</span><span class="timeline-step-text">Ganimetleri topla</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 08</span><span class="timeline-step-text">Polis/oyunculardan kaç</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 09</span><span class="timeline-step-text">Uygun alıcıya sat</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">ADIM 10</span><span class="timeline-step-text">Parayı güvenli sakla</span></div>
+          </div>
+          <p style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><strong>Unutma:</strong> Ganimetleri güvenli şekilde satıp parayı koruyana kadar soygun tamamlanmış sayılmaz.</p>
+
+          <h2 class="block-title red">6. Ölüm ve Eşya Kaybı Tablosu</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Durum</th><th>Çantadaki Eşya / Ganimet Durumu</th><th>Risk Seviyesi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Sivil olarak şehirde ölünce</strong></td><td>Çantandaki eşyaları koruyabilirsin.</td><td><span class="badge badge-emerald">Düşük</span></td></tr>
+                <tr><td><strong>Suçlu olarak şehirde ölünce</strong></td><td>Çantandaki eşyaları kaybedersin.</td><td><span class="badge badge-red">Yüksek</span></td></tr>
+                <tr><td><strong>Polise teslim olunca</strong></td><td>Çantandaki ganimetlere el konulabilir.</td><td><span class="badge badge-gold">Orta / Yüksek</span></td></tr>
+                <tr><td><strong>Çölde ölünce</strong></td><td>Ciddi eşya kaybına neden olabilir.</td><td><span class="badge badge-red">Çok Yüksek</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="block-title">7. 3 Aşamalı İlerleme & Yeni Başlayanlara 10 Öneri</h2>
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="card"><span class="badge badge-emerald">BAŞLANGIÇ</span><p style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;">Şehri tanı, temel kontrolleri öğren, çöp kutuları ve küçük soygunlardan sermaye yap.</p></div>
+            <div class="card"><span class="badge badge-gold">GELİŞME</span><p style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;">Ekipmanlarını geliştir, Black Market öğren, değerli eşya topla, banka ve koruma sistemlerini kullan.</p></div>
+            <div class="card"><span class="badge badge-purple">İLERİ AŞAMA</span><p style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;">Arazi edin, üssünü kur, üretim geliştir, büyük soygunlara ekiple katıl.</p></div>
+          </div>
+          <div class="card">
+            <ul class="styled-list">
+              <li>İlk olarak şehri maskesiz keşfet.</li>
+              <li>Haritayı ve şehir çıkışlarını öğren.</li>
+              <li>Gereksiz yere pahalı ekipman satın alma.</li>
+              <li>Bulduğun her eşyayı hemen satma; bazıları özel takas/görev içindir.</li>
+              <li>Ganimetlerini sattığında tezgâhta kalan parayı hemen al.</li>
+              <li>Kazandığın parayı korumayı öğren.</li>
+              <li>Büyük soygunlara hazırlıksız girme.</li>
+              <li>Diğer oyunculara hemen güvenme.</li>
+              <li>Bir ekip kur ve birlikte hareket et.</li>
+              <li>Oyunun haftalık sıfırlama (Wipe) sistemini takip et.</li>
+            </ul>
+          </div>
+
+          <div class="slogan-box">
+            <div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:2px;">ELIT NOTU</div>
+              <div class="slogan-text">ELIT CLAN – Birlikte öğren, birlikte geliş, birlikte kazan.</div>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch01">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="home">← Genel Bakış</button>
+            <button class="btn btn-gold" data-nav="ch02">Sonraki: 02 Karakter & Envanter →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 02
+             ========================================= -->
+        <section id="view-ch02" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 02 • TEMEL BİLGİLER</span>
+              <h1 class="chapter-title">Karakter, Envanter ve Eşya Sistemi</h1>
+              <p class="chapter-subtitle">Envanter kapasitesi sınırlıdır. Hangi eşyanın ne işe yaradığını ve değerini bilmek, para kazanmak kadar kritiktir.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch02">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <h2 class="block-title">1. Eşya Türleri (5 Kategori)</h2>
+          <div class="filter-tabs" id="itemTypeTabs">
+            <button class="tab-btn active" data-itemcat="all">Tümü</button>
+            <button class="tab-btn" data-itemcat="tuketilebilir">Tüketilebilir</button>
+            <button class="tab-btn" data-itemcat="ekipman">Soygun Ekipmanı</button>
+            <button class="tab-btn" data-itemcat="anahtar">Anahtar & Kart</button>
+            <button class="tab-btn" data-itemcat="ticaret">Ticaret</button>
+            <button class="tab-btn" data-itemcat="uretim">Üretim</button>
+          </div>
+          <div class="grid-3" id="itemTypeGrid">
+            <div class="card" data-cat="tuketilebilir"><span class="badge badge-emerald">TÜKETİLEBİLİR</span><div class="card-title" style="margin-top:8px;">Tüketilebilir Eşyalar</div><p style="font-size:0.86rem; color:var(--text-secondary);">Kullanıldığında azalan veya biten eşyalar: İlaçlar, yiyecek/içecekler, bazı görev malzemeleri.</p></div>
+            <div class="card" data-cat="ekipman"><span class="badge badge-gold">SOYGUN</span><div class="card-title" style="margin-top:8px;">Soygun Ekipmanları</div><p style="font-size:0.86rem; color:var(--text-secondary);">Drill, Mini Drill, Lockpick, USB Hacking Tool, Jammer, Action Camera.</p></div>
+            <div class="card" data-cat="anahtar"><span class="badge badge-purple">ERİŞİM</span><div class="card-title" style="margin-top:8px;">Anahtar ve Kartlar</div><p style="font-size:0.86rem; color:var(--text-secondary);">Keycard, Deposit Box Keys, Bank Gold Vault ID Card, Police Station ID Card.</p></div>
+            <div class="card" data-cat="ticaret"><span class="badge badge-gold">TİCARET</span><div class="card-title" style="margin-top:8px;">Ticaret Eşyaları</div><p style="font-size:0.86rem; color:var(--text-secondary);">Mücevherler, altın külçeler, değerli saatler, nakit çantaları, çeşitli ganimetler.</p></div>
+            <div class="card" data-cat="uretim"><span class="badge badge-neutral">ÜRETİM</span><div class="card-title" style="margin-top:8px;">Üretim Malzemeleri</div><p style="font-size:0.86rem; color:var(--text-secondary);">Satmadan önce hangi tariflerde kullanıldığını mutlaka kontrol et.</p></div>
+          </div>
+
+          <h2 class="block-title">2. Eşya Değerini Anlama & Envanter Yönetimi</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Değer Belirleme (5 Kriter)</div>
+              <ul class="styled-list">
+                <li>Satış fiyatı</li>
+                <li>Hangi alıcıya satıldığı</li>
+                <li>Başka bir eşya ile takas edilip edilmediği</li>
+                <li>Görevlerde kullanılıp kullanılmadığı</li>
+                <li>Üretim tariflerinde gerekip gerekmediği</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title">Envanter Yönetimi (6 Kural)</div>
+              <ul class="styled-list emerald">
+                <li>Gereksiz eşyaları yanında taşıma.</li>
+                <li>Soygun için gereken malzemeleri önceden hazırla.</li>
+                <li>Değerli ganimetler için boş alan bırak.</li>
+                <li>Görev eşyalarını yanlışlıkla satma.</li>
+                <li>Önemli anahtar ve kartları kaybetmemeye dikkat et.</li>
+                <li>Her soygundan önce ekipman kontrolü yap.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="alert alert-red">
+            <div>
+              <div class="alert-title" style="color:#fca5a5;">Maske ve Suçlu Statüsü Hatırlatması</div>
+              <p style="font-size:0.87rem; color:var(--text-secondary);">Maskeni taktığında suçlu statüsüne geçersin. Maskeyi çıkarmak tek başına sivil statüsüne dönmeni sağlamaz; <strong>Looty Bay'den ayrılman gerekir.</strong></p>
+            </div>
+          </div>
+
+          <h2 class="block-title purple">3. Önemli Ekipman Sözlüğü (8 Eşya)</h2>
+          <div class="grid-2">
+            <div class="card"><div class="card-title font-mono" style="color:var(--gold-bright);">DRILL</div><p style="font-size:0.86rem; color:var(--text-secondary);">Büyük kasa kapılarını açmak için kullanılır.</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:var(--gold-bright);">MINI DRILL</div><p style="font-size:0.86rem; color:var(--text-secondary);">Daha küçük ve farklı türdeki kasaları açmak için kullanılır.</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:var(--gold-bright);">LOCKPICK</div><p style="font-size:0.86rem; color:var(--text-secondary);">Kilitli kapı ve kutularda kullanılır.</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:#d8b4fe;">USB HACKING TOOL</div><p style="font-size:0.86rem; color:var(--text-secondary);">Bilgisayar ve elektronik sistemlerle ilgili işlemlerde kullanılır.</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:#d8b4fe;">ACTION CAMERA</div><p style="font-size:0.86rem; color:var(--text-secondary);">Bazı özel ekipman takaslarında ve işlemlerinde gereklidir.</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:#fca5a5;">JAMMER</div><p style="font-size:0.86rem; color:var(--text-secondary);">Bazı elektronik sistemleri devre dışı bırakmak için kullanılır. (Sergi aracı uyarısı için Bölüm 09'a bakın.)</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:#6ee7b7;">KEYCARD</div><p style="font-size:0.86rem; color:var(--text-secondary);">Belirli kapı ve odalara erişim sağlar.</p></div>
+            <div class="card"><div class="card-title font-mono" style="color:#6ee7b7;">DEPOSIT BOX KEYS</div><p style="font-size:0.86rem; color:var(--text-secondary);">Bankadaki depo kutularıyla ilgili işlemlerde kullanılır.</p></div>
+          </div>
+
+          <h2 class="block-title">4. Yeni Başlayanlara 7 Tavsiye</h2>
+          <div class="card">
+            <ul class="styled-list">
+              <li>Her bulduğun eşyayı satma; eşya açıklamalarını mutlaka oku.</li>
+              <li>Soygun ekipmanlarını birbirinden ayırmayı öğren.</li>
+              <li>Önemli takas eşyalarını sakla.</li>
+              <li>Envanterini gereksiz malzemelerle doldurma.</li>
+              <li>Değerli eşyaları taşırken riskleri hesapla.</li>
+              <li>Pazar üzerinden eşya almadan önce fiyat karşılaştırması yap.</li>
+            </ul>
+          </div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT CLAN – Bilgini geliştir, ekipmanını doğru kullan.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch02">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch01">← 01 Oyuna Giriş</button>
+            <button class="btn btn-gold" data-nav="ch03">Sonraki: 03 Harita & Bölgeler →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 03
+             ========================================= -->
+        <section id="view-ch03" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 03 • TEMEL BİLGİLER</span>
+              <h1 class="chapter-title">Harita, Bölgeler ve Önemli Noktalar</h1>
+              <p class="chapter-subtitle">Looty Bay şehrindeki 4 ana bölge, satış noktaları, 2 köprü çıkışı ve şehir dışı merkezler. Şematik haritadan bölge seçerek detayları incele.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch03">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <h2 class="block-title">1. İnteraktif Looty Bay Bölge Seçici</h2>
+          <div class="map-grid" id="mapGrid">
+            <button class="map-zone north" data-zone="loraine">
+              <span class="map-zone-dir">Kuzey • Konut</span>
+              <span class="map-zone-name">Loraine Hills</span>
+            </button>
+            <button class="map-zone west-bridge" data-zone="wbridge">
+              <span class="map-zone-dir">Batı Çıkışı</span>
+              <span class="map-zone-name" style="color:var(--emerald);">West Bridge</span>
+            </button>
+            <button class="map-zone west" data-zone="sunny">
+              <span class="map-zone-dir">Batı • Turistik</span>
+              <span class="map-zone-name">Sunny Beach</span>
+            </button>
+            <button class="map-zone center" data-zone="parkside">
+              <span class="map-zone-dir">Orta • Resmi</span>
+              <span class="map-zone-name">Parkside</span>
+            </button>
+            <button class="map-zone east active" data-zone="downtown">
+              <span class="map-zone-dir">Doğu • Ticaret</span>
+              <span class="map-zone-name">Downtown</span>
+            </button>
+            <button class="map-zone east-bridge" data-zone="ebridge">
+              <span class="map-zone-dir">Doğu Çıkışı</span>
+              <span class="map-zone-name" style="color:var(--emerald);">East Bridge</span>
+            </button>
+          </div>
+
+          <div id="zoneDetailCard" class="card-elevated">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <h2 class="block-title purple">2. Satış Noktaları & Şehir Dışı</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Satış Noktaları</div>
+              <ul class="styled-list">
+                <li><strong>Fence (4 Nokta):</strong> Çalıntı eşyalar (mücevher, saat, değerli eşya, ganimet).</li>
+                <li><strong>Smuggler's Van:</strong> Kargo sandıkları ve özel teslimatlar. Downtown ve Sunny Beach'te bulunur.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title">Şehir Dışı Önemli Noktalar</div>
+              <ul class="styled-list purple">
+                <li><strong>Lenny's Motel:</strong> Black Market, Suspicious Door, özel ekipman/kartlar.</li>
+                <li><strong>Prison (Hapishane):</strong> Polis ve tutukluluk sistemi.</li>
+                <li><strong>Sales Center:</strong> Satış ve ticaret sistemi merkezi.</li>
+                <li><strong>Settlements:</strong> Arazi edinme, üs kurma, üretim ve depolama.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h2 class="block-title emerald">3. Harita Öğrenme Taktiği (9 Adım)</h2>
+          <div class="checklist" id="mapChecklist">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <div class="slogan-box">
+            <div>
+              <div class="slogan-text">Önce şehri tanı, sonra şehri yönet! ELIT CLAN – Birlikte öğren, birlikte geliş, birlikte kazan.</div>
+              <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:3px;">Not: Harita ve bazı işletmelerin konumları oyun güncellemeleriyle değişebilir.</div>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch03">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch02">← 02 Karakter & Envanter</button>
+            <button class="btn btn-gold" data-nav="ch04">Sonraki: 04 Ekonomi →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 04
+             ========================================= -->
+        <section id="view-ch04" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 04 • EKONOMİ & SİSTEM</span>
+              <h1 class="chapter-title">Para Kazanma ve Ekonomi Sistemi</h1>
+              <p class="chapter-subtitle">Eşya toplama, satış noktaları, Notoriety bonusları, kara para aklama, banka güvenliği ve Wipe yönetimi.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch04">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <h2 class="block-title">1. Satış Noktaları Karşılaştırması</h2>
+          <div class="grid-3">
+            <div class="card" style="border-top:3px solid var(--gold);">
+              <div class="card-title">Fence</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Çalıntı/değerli eşya: mücevher, saat, elektronik, altın külçe, koleksiyon. Notoriety ile bonus artar.</p>
+              <div class="alert alert-red" style="padding:10px 12px; margin:12px 0 0; font-size:0.8rem;">
+                <span><strong>Kritik:</strong> Para tezgâhta kalır! Hemen almazsan çalınabilir veya polis el koyabilir.</span>
+              </div>
+            </div>
+            <div class="card" style="border-top:3px solid var(--purple-bright);">
+              <div class="card-title">Smuggler</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Kargo sandıkları, para çantaları, büyük kasalar, heykeller, kontraband, koleksiyon sandıkları. Elde veya araç bagajında taşınır.</p>
+            </div>
+            <div class="card" style="border-top:3px solid var(--emerald);">
+              <div class="card-title">Sales Center</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">İlgili yerleşim bölgesinde arazi kiralamış sakinler satış yapabilir. Normal noktalara göre daha avantajlı fiyat sunabilir.</p>
+            </div>
+          </div>
+
+          <h2 class="block-title purple">2. Notoriety Sistemi Tablosu & Mini Hesaplayıcı</h2>
+          <div class="grid-2">
+            <div class="table-wrap" style="margin:0;">
+              <table style="min-width:100%;">
+                <thead><tr><th>Seviye</th><th>Satış Bonusu</th><th>10.000$ Örnek</th></tr></thead>
+                <tbody>
+                  <tr><td>Seviye 1</td><td class="font-mono">%0</td><td class="font-mono">10.000$</td></tr>
+                  <tr><td>Seviye 2</td><td class="font-mono">%10</td><td class="font-mono">11.000$</td></tr>
+                  <tr><td>Seviye 3</td><td class="font-mono">%20</td><td class="font-mono">12.000$</td></tr>
+                  <tr><td>Seviye 4</td><td class="font-mono">%35</td><td class="font-mono">13.500$</td></tr>
+                  <tr><td>Seviye 5</td><td class="font-mono" style="color:var(--gold-bright);">%50</td><td class="font-mono" style="color:var(--gold-bright);">15.000$</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-elevated">
+              <div class="card-title">Hızlı Fence Hesaplayıcısı</div>
+              <label style="font-size:0.8rem; color:var(--text-secondary);">Baz Ganimet Değeri ($)</label>
+              <input id="miniNotorietyVal" type="number" class="input-field" value="10000" min="0" step="500" style="margin:6px 0 10px;" />
+              <label style="font-size:0.8rem; color:var(--text-secondary);">Notoriety Seviyesi</label>
+              <select id="miniNotorietyLvl" class="input-field" style="margin:6px 0 12px;">
+                <option value="0">Seviye 1 (+%0)</option>
+                <option value="0.10">Seviye 2 (+%10)</option>
+                <option value="0.20">Seviye 3 (+%20)</option>
+                <option value="0.35">Seviye 4 (+%35)</option>
+                <option value="0.50" selected>Seviye 5 (+%50)</option>
+              </select>
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-base); padding:10px 12px; border-radius:8px;">
+                <span style="font-size:0.84rem; color:var(--text-secondary);">Toplam Kazanç:</span>
+                <span id="miniNotorietyOut" class="font-mono" style="font-size:1.15rem; font-weight:700; color:var(--gold-bright);">15.000$</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="block-title">3. Kirli Para, Banka, Wipe & Kargo Tercihi</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Banka & Para Aklama</div>
+              <ul class="styled-list emerald">
+                <li>Looty Bay Bank'a <strong>Sivil</strong> olarak gidip hesap aç.</li>
+                <li>Üs kurmadan önce <strong>Lenny</strong> üzerinden (komisyonlu) para aklayabilirsin.</li>
+                <li>Kendi üssünde <strong>Laundering Desk</strong> kurarak paranı temizleyebilirsin.</li>
+                <li>Bankadaki para normalde çalınamaz; ancak haftalık <strong>Wipe</strong>'tan etkilenir.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title">Kargo Satmak vs Açmak</div>
+              <ul class="styled-list purple">
+                <li><strong>Doğrudan Satış:</strong> Hızlıdır, Smuggler'a direkt satılır.</li>
+                <li><strong>Kargoyu Açmak:</strong> Üssünde <em>Cargo Workbench</em> gerektirir; içerisinden daha değerli eşyalar çıkabilir.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="alert alert-gold">
+            <div>
+              <div class="alert-title" style="color:var(--gold-bright);">Wipe (Haftalık Sunucu Sıfırlaması) Önlemleri</div>
+              <p style="font-size:0.86rem; color:var(--text-secondary);">Parayı boşa bekletme; Wipe öncesinde araç, gerekli ekipmanlar, arazi/üs geliştirmeleri ve araştırma/kilit açma işlemlerine yatırım yap.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">5 Aşamalı Para Planı</div>
+              <ul class="styled-list">
+                <li><strong>1. İlk Sermaye:</strong> Çöp kutuları, küçük ganimetler, küçük soygunlar.</li>
+                <li><strong>2. İlk Satışlar:</strong> Fence noktaları, parayı hemen toplama.</li>
+                <li><strong>3. Para Güvenliği:</strong> Banka hesabı, Lenny aklama, üs birikimi.</li>
+                <li><strong>4. Ekonomik Gelişim:</strong> Arazi, Laundering Desk, Cargo Workbench.</li>
+                <li><strong>5. Büyük Kazanç:</strong> Büyük soygunlar, ekip oyunu, Wipe planlaması.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title">8 Ekonomi Hatası</div>
+              <ul class="styled-list red">
+                <li>Satıştan gelen parayı Fence tezgâhında bırakmak.</li>
+                <li>Kargo ile normal eşyayı karıştırmak.</li>
+                <li>Bütün eşyaları aynı alıcıya satmaya çalışmak.</li>
+                <li>Üzerinde gereğinden fazla nakit taşımak.</li>
+                <li>Değerli takas eşyalarını hemen satmak.</li>
+                <li>Wipe tarihini takip etmemek.</li>
+                <li>Gereksiz ekipmana tüm sermayeyi harcamak.</li>
+                <li>Üs ve para koruma sistemini geciktirmek.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT CLAN – Kazanmayı öğren, kazandığını koru!</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch04">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch03">← 03 Harita & Bölgeler</button>
+            <button class="btn btn-gold" data-nav="ch05">Sonraki: 05 Black Market & Takas →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 05
+             ========================================= -->
+        <section id="view-ch05" class="view-section">
+          <div class="chapter-header purple-accent">
+            <div>
+              <span class="badge badge-purple">BÖLÜM 05 • EKONOMİ & SİSTEM</span>
+              <h1 class="chapter-title">Black Market ve Takas Sistemi</h1>
+              <p class="chapter-subtitle">Black Market alışverişi, Shipments araştırma ağacı, Suspicious Door gizli takas tarifleri ve Dolu/Boş ekipman ayrımı.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch05">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Shipments Sistemi (`H` Tuşu)</div>
+              <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:8px;">Black Market'teki eşyaların kilidini açtığımız araştırma sistemidir. Önceki araştırmalar, para, yerleşim seviyesi ve envanter şartları gerekebilir.</p>
+              <div class="alert alert-gold" style="padding:9px 12px; margin:0; font-size:0.81rem;">
+                <span><strong>Uyarı:</strong> Kilidi açmak eşyayı ücretsiz vermez; ayrıca Black Market üzerinden satın alman gerekir.</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Suspicious Door Yolu (5 Adım)</div>
+              <ul class="styled-list purple">
+                <li><strong>1.</strong> Lenny's Motel'e git.</li>
+                <li><strong>2.</strong> SALOON girişinden içeri gir.</li>
+                <li><strong>3.</strong> Lenny's Bar bölümünü geç.</li>
+                <li><strong>4.</strong> Arka koridordaki şüpheli kapıyı bul.</li>
+                <li><strong>5.</strong> Etkileşime geçip <strong>Barter</strong> seçeneğini aç.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h2 class="block-title purple">Önemli Takas Tarifleri (Suspicious Door)</h2>
+          <div class="grid-2">
+            <div class="card-elevated" style="border-left:3px solid var(--gold);">
+              <div class="card-title">Drill (Matkap)</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Banka ana kasa kapısı için kullanılır.</p>
+              <div class="font-mono" style="margin-top:8px; font-size:0.82rem; color:var(--gold-bright);">• 1x Dolu (Epic) Action Camera<br/>• 2x Dolu USB Hacking Tool<br/>• 50.000$ Nakit</div>
+            </div>
+            <div class="card-elevated" style="border-left:3px solid var(--purple-bright);">
+              <div class="card-title">Glass Cutter (Cam Kesici)</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Cam vitrinleri açmak için kullanılır.</p>
+              <div class="font-mono" style="margin-top:8px; font-size:0.82rem; color:#d8b4fe;">• 3x Dolu Code Tablet</div>
+            </div>
+            <div class="card-elevated" style="border-left:3px solid var(--red);">
+              <div class="card-title">Armory ID Card</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Polis karakolu cephaneliği erişim kartı.</p>
+              <div class="font-mono" style="margin-top:8px; font-size:0.82rem; color:#fca5a5;">• 20x Evidence</div>
+            </div>
+            <div class="card-elevated" style="border-left:3px solid var(--emerald);">
+              <div class="card-title">Bank Gold Vault ID Card & Decoder</div>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">Altın kasası kartı için: <strong>Dolu Deposit Box Keys</strong>. Decoder ise diğer oyuncuların üs baskınlarında kullanılır.</p>
+            </div>
+          </div>
+
+          <div class="alert alert-purple">
+            <div>
+              <div class="alert-title" style="color:#d8b4fe;">Dolu vs Boş Ekipman Farkı</div>
+              <p style="font-size:0.86rem; color:var(--text-secondary);"><strong>Action Camera, USB Hacking Tool, Code Tablet, Deposit Box Keys</strong> eşyalarının boş hâli takas şartını karşılamayabilir. Satmadan önce açıklamasını, doluluğunu, Shipments ve Barter gereksinimini kontrol et.</p>
+            </div>
+          </div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT TAVSİYESİ: Bulduğun her eşyayı hemen satma; bazıları daha büyük ekipmanın anahtarıdır.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch05">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch04">← 04 Ekonomi</button>
+            <button class="btn btn-gold" data-nav="ch06">Sonraki: 06 Soygun Mantığı →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 06
+             ========================================= -->
+        <section id="view-ch06" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 06 • SOYGUN & OPERASYON</span>
+              <h1 class="chapter-title">Soygun Mantığı: Hazırlık, Ekipman ve Kaçış</h1>
+              <p class="chapter-subtitle">Çantadaki ganimeti güvenli şekilde satmadıkça soygun tamamlanmış sayılmaz. Planlı hareket et, kayıpları en aza indir.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch06">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <div class="grid-3">
+            <div class="card"><div class="card-title">1. Oyuncu – Kontrol</div><p style="font-size:0.85rem; color:var(--text-secondary);">Çalışanları ve NPC'leri kontrol altında tutar. İçerideki tehlikeleri takip eder.</p></div>
+            <div class="card"><div class="card-title">2. Oyuncu – Ganimet</div><p style="font-size:0.85rem; color:var(--text-secondary);">Değerli eşyaları toplar. Kilitli alanları ve kasaları kontrol eder.</p></div>
+            <div class="card"><div class="card-title">3. Oyuncu – Destek & Kaçış</div><p style="font-size:0.85rem; color:var(--text-secondary);">Çevreyi izler, kaçış aracını hazır tutar, polis müdahalesine karşı uyarır.</p></div>
+          </div>
+
+          <h2 class="block-title red">Polis Tarafından Yakalanırsak 3 Seçenek</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seçenek</th><th>Olası Sonuç</th><th>Değerlendirme</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Teslim Olmak</strong></td><td>Çantadaki ganimetlere el konulabilir; kuşandığın ekipmanlar korunabilir.</td><td>Düşük riskli kayıp kontrolü</td></tr>
+                <tr><td><strong>Rüşvet Teklif Etmek</strong></td><td>Kabul edilirse çantadaki ganimeti koruyabilirsin.</td><td>Değerli ganimet varsa denenebilir</td></tr>
+                <tr><td><strong>Çatışmaya Devam Etmek</strong></td><td>Kaçma şansı vardır; ölürsen envanter kaybı riski oluşur.</td><td>Yüksek risk</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="block-title emerald">10 Adımlı ELIT Soygun Kuralı (Etkileşimli)</h2>
+          <div class="checklist" id="heistRuleChecklist"></div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT – PLANLA, HAZIRLAN, SOYGUNU TAMAMLA.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch06">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch05">← 05 Black Market</button>
+            <button class="btn btn-gold" data-nav="ch07">Sonraki: 07 Küçük Soygunlar →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 07
+             ========================================= -->
+        <section id="view-ch07" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 07 • SOYGUN & OPERASYON</span>
+              <h1 class="chapter-title">Temel ve Küçük Soygunlar</h1>
+              <p class="chapter-subtitle">Yeni oyuncuların oyun mekaniklerini öğrenmesi ve ilk sermayesini oluşturması için en uygun hedefler.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch07">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <h2 class="block-title">5 Başlangıç Hedefi</h2>
+          <div class="accordion">
+            <div class="acc-item open">
+              <button class="acc-trigger">1. Market ve Küçük Dükkân Soygunu <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body"><p>Sivil olarak keşfet → Alarm paneli, kamera ve çalışanları incele → Kaçış aracını park et → Maske tak → Mümkünse alarmı devre dışı bırak → Çalışanı kontrol altında tut → Kasa/ganimeti al → Hızla uzaklaş. Alarm kapatılamıyorsa içeride zaman kaybetme.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">2. Eczane Soygunu <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body"><p>Giriş-çıkış, alarm, çalışan ve kilitli dolapları kontrol et. Sadece kasaya odaklanma; dolap ve rafları da tara (her dolap aynı ganimeti vermez).</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">3. Kuyumcu Soygunu <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body"><p>Lockpick ve gerekiyorsa Glass Cutter bulundur. Hazırlıksız girilen bir soygun, elde edilecek kazançtan daha pahalıya mal olabilir.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">4. Elektronik Mağazası Soygunu <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body"><p>Kilitli odalar için Lockpick gerekebilir. Çanta kapasiteni doğru kullan; küçük ve değerli elektronik eşyaları önceliklendir.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">5. Küçük Ev ve Mülk Soygunları <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body"><p>Kapıların kilit durumunu kontrol et, anahtar/Lockpick hazırla, odaları sistemli şekilde ara, kasaları ve değerli eşyaları önceliklendir.</p></div>
+            </div>
+          </div>
+
+          <h2 class="block-title">Önerilen İlerleme Sırası</h2>
+          <div class="timeline-grid">
+            <div class="timeline-step"><span class="timeline-step-num">1. AŞAMA</span><span class="timeline-step-text">Market</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">2. AŞAMA</span><span class="timeline-step-text">Eczane</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">3. AŞAMA</span><span class="timeline-step-text">Elektronik Mağazası</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">4. AŞAMA</span><span class="timeline-step-text">Kuyumcu</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">5. AŞAMA</span><span class="timeline-step-text">Küçük Mülkler</span></div>
+          </div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT – AZ RİSK, DOĞRU PLAN, TEMİZ İŞ.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch07">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch06">← 06 Soygun Mantığı</button>
+            <button class="btn btn-gold" data-nav="ch08">Sonraki: 08 Orta Seviye Soygunlar →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 08
+             ========================================= -->
+        <section id="view-ch08" class="view-section">
+          <div class="chapter-header">
+            <div>
+              <span class="badge badge-gold">BÖLÜM 08 • SOYGUN & OPERASYON</span>
+              <h1 class="chapter-title">Orta Seviye Soygunlar</h1>
+              <p class="chapter-subtitle">Daha fazla keşif, ekipman ve hazırlık gerektiren hedefler. (Sınıflandırma ELIT ilerleme sırasını kolaylaştırmak içindir.)</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch08">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-title">1. Benzin İstasyonu</div><p style="font-size:0.86rem; color:var(--text-secondary);">Çevreyi, çalışanları ve alarmı kontrol et. Aracı kaçış yönüne park et; gereksiz zaman kaybetmeden çık.</p></div>
+            <div class="card"><div class="card-title">2. Mücevher Mağazası</div><p style="font-size:0.86rem; color:var(--text-secondary);">Glass Cutter her mağazada zorunlu değildir; oyun içinden kontrol et. Değerli/küçük eşyaları önceliklendir.</p></div>
+            <div class="card"><div class="card-title">3. Otel Soygunları</div><p style="font-size:0.86rem; color:var(--text-secondary);">Kat ve odaları tanı, oda anahtarlarını ve kartları sakla, alternatif çıkış rotaları belirle.</p></div>
+            <div class="card"><div class="card-title">4. Büyük Ev ve Malikâneler</div><p style="font-size:0.86rem; color:var(--text-secondary);">Sistemli oda araması yap. Bulduğun anahtarların hangi kapıyı açtığını öğren, rastgele satma.</p></div>
+          </div>
+
+          <div class="alert alert-purple" style="margin-top:16px;">
+            <div>
+              <div class="alert-title" style="color:#d8b4fe;">5. Değerli Kargo Etkinlikleri (Önemli Fark!)</div>
+              <p style="font-size:0.87rem; color:var(--text-secondary);">Şehirdeki duyuruları takip et, çevreyi kontrol et (diğer oyuncularla çatışma riski yüksektir). Kargoyu araca yükleyip <strong>Fence yerine Smuggler'a</strong> ulaştır!</p>
+            </div>
+          </div>
+
+          <h2 class="block-title">Önerilen İlerleme Sırası</h2>
+          <div class="timeline-grid">
+            <div class="timeline-step"><span class="timeline-step-num">1. HEDEF</span><span class="timeline-step-text">Benzin İstasyonu</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">2. HEDEF</span><span class="timeline-step-text">Mücevher Mağazası</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">3. HEDEF</span><span class="timeline-step-text">Büyük Ev / Malikâne</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">4. HEDEF</span><span class="timeline-step-text">Otel Soygunları</span></div>
+            <div class="timeline-step"><span class="timeline-step-num">5. HEDEF</span><span class="timeline-step-text">Kargo Etkinlikleri</span></div>
+          </div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT – BİRLİKTE PLANLA, BİRLİKTE KAZAN.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch08">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch07">← 07 Küçük Soygunlar</button>
+            <button class="btn btn-gold" data-nav="ch09">Sonraki: 09 Büyük Soygunlar →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 09
+             ========================================= -->
+        <section id="view-ch09" class="view-section">
+          <div class="chapter-header purple-accent">
+            <div>
+              <span class="badge badge-purple">BÖLÜM 09 • ÖZEL OPERASYONLAR</span>
+              <h1 class="chapter-title">Büyük Soygunlar ve Özel Operasyonlar</h1>
+              <p class="chapter-subtitle">En fazla hazırlık, özel ekipman, erişim kartı ve kaçış planı gerektiren operasyonlar. Bazıları başladığında bütün şehir bilgilendirilir!</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch09">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <div class="accordion">
+            <div class="acc-item open">
+              <button class="acc-trigger">1. Looty Bay Bank (Ana Kasa & Altın Kasası) <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body">
+                <ul class="styled-list">
+                  <li><strong>Drill (Matkap):</strong> Ana kasa kapısı için (1 dolu Epic Action Camera + 2 dolu USB Hacking Tool + 50.000$ nakit). Uzun sürer, gürültülüdür ve bütün şehir bilgilendirilir.</li>
+                  <li><strong>Bank Gold Vault ID Card:</strong> Altın kasası için (dolu Deposit Box Keys takasıyla).</li>
+                  <li><strong>Mini Drill & Lockpick:</strong> Uygun büyük kasalar ve emanet kasaları için.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">2. Police Station (Polis Karakolu Cephaneliği) <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body">
+                <p><strong>Armory ID Card</strong> (20 adet Evidence takasıyla) gerekir. Cephanelik açıldığında şehirde alarm verilir!</p>
+                <div class="alert alert-red" style="margin:10px 0 0; padding:10px 12px;"><span><strong>Kritik:</strong> Police Station Keycard ile Armory ID Card farklı kartlardır, birbirinin yerine kullanılamaz!</span></div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">3. Art Gallery (Sanat Galerisi – Fabergé Egg) <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body">
+                <p>Özel eser <strong>Fabergé Egg</strong> için <strong>Glass Cutter</strong> (3 dolu Code Tablet, <strong>tek kullanımlık/tüketilir!</strong>) gerekir. Ayrı anahtar kartlı kasa alanını sergi vitriniyle karıştırma.</p>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">4. Grand Hotel Soygunu <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body">
+                <p>Lockpick, Mini Drill, <strong>Grand Hotel Keycard</strong> (gizli depo içindir; tüm alanları otomatik açmaz), silah/mühimmat ve geniş çanta. Ekiple alan paylaşımı yap.</p>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">5. Grand Hotel – Sergi Aracı (Buletti Soltempra) <span class="badge badge-red" style="margin-left:auto; margin-right:8px;">JAMMER UYARISI</span> <svg class="acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="acc-body">
+                <div class="alert alert-red" style="margin:0;">
+                  <span><strong>Mevcut Durum (19 Aralık 2026 itibarıyla):</strong> İncelenen topluluk rehberlerinde <strong>Jammer</strong>'ın normal ganimet veya takas yoluyla elde edilemediği ve araç soygununun tamamlanamadığı belirtiliyor. Bu nedenle Jammer bulunmadan kaynak harcamayın!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT – BÜYÜK HEDEF, BÜYÜK PLAN, BİRLİKTE BAŞARI.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch09">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch08">← 08 Orta Seviye Soygunlar</button>
+            <button class="btn btn-gold" data-nav="ch10">Sonraki: 10 Ekip Yönetimi →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BÖLÜM 10
+             ========================================= -->
+        <section id="view-ch10" class="view-section">
+          <div class="chapter-header purple-accent">
+            <div>
+              <span class="badge badge-purple">BÖLÜM 10 • KLAN & STRATEJİ</span>
+              <h1 class="chapter-title">İleri Seviye Taktikler ve Ekip Yönetimi</h1>
+              <p class="chapter-subtitle">Güçlü bir ekip yalnızca güçlü oyunculardan değil, birlikte hareket edebilen oyunculardan oluşur.</p>
+            </div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch10">✓ Tamamlandı Olarak İşaretle</button>
+          </div>
+
+          <h2 class="block-title">4 Ekip Rolü</h2>
+          <div class="grid-4">
+            <div class="card"><div class="card-title" style="color:var(--gold-bright);">1. Operasyon Lideri</div><p style="font-size:0.83rem; color:var(--text-secondary);">Hedef belirler, hazırlıkları kontrol eder, görev dağıtır, gerektiğinde geri çekilme kararı verir.</p></div>
+            <div class="card"><div class="card-title" style="color:#6ee7b7;">2. Keşif Sorumlusu</div><p style="font-size:0.83rem; color:var(--text-secondary);">Bölgeyi önceden inceler, giriş/çıkış ve güvenliği kontrol eder, tehlikeleri bildirir.</p></div>
+            <div class="card"><div class="card-title" style="color:#d8b4fe;">3. Ganimet Sorumlusu</div><p style="font-size:0.83rem; color:var(--text-secondary);">Değerli eşyaları toplar, çanta kapasitesini ve araca taşınmasını yönetir.</p></div>
+            <div class="card"><div class="card-title" style="color:#fca5a5;">4. Destek Sorumlusu</div><p style="font-size:0.83rem; color:var(--text-secondary);">Ekipman ihtiyacını takip eder, iletişimi sürdürür, kaçışta destek sağlar.</p></div>
+          </div>
+
+          <h2 class="block-title purple">Örnek İletişim İfadeleri (Tek Tıkla Kopyala)</h2>
+          <div class="grid-3" id="phraseGrid">
+            <button class="phrase-btn" data-phrase="Hedef bölge temiz."><span>Hedef bölge temiz.</span><span class="phrase-copy-tag">KOPYALA</span></button>
+            <button class="phrase-btn" data-phrase="Polis yaklaşıyor."><span>Polis yaklaşıyor.</span><span class="phrase-copy-tag">KOPYALA</span></button>
+            <button class="phrase-btn" data-phrase="Ganimetler toplandı."><span>Ganimetler toplandı.</span><span class="phrase-copy-tag">KOPYALA</span></button>
+            <button class="phrase-btn" data-phrase="Araç hazır."><span>Araç hazır.</span><span class="phrase-copy-tag">KOPYALA</span></button>
+            <button class="phrase-btn" data-phrase="Kaçış rotası değişiyor."><span>Kaçış rotası değişiyor.</span><span class="phrase-copy-tag">KOPYALA</span></button>
+            <button class="phrase-btn" data-phrase="Operasyonu iptal ediyoruz."><span>Operasyonu iptal ediyoruz.</span><span class="phrase-copy-tag">KOPYALA</span></button>
+          </div>
+
+          <h2 class="block-title emerald">Operasyon Öncesi Toplantı Kontrol Listesi (6 Soru)</h2>
+          <div class="checklist" id="meetingChecklist"></div>
+
+          <div class="slogan-box">
+            <div class="slogan-text">ELIT – TEK EKİP, TEK HEDEF, ORTAK BAŞARI.</div>
+            <button class="btn btn-emerald complete-btn" data-chapter="ch10">✓ Bölümü Tamamla</button>
+          </div>
+          <div class="chapter-footer-nav">
+            <button class="btn btn-outline" data-nav="ch09">← 09 Büyük Soygunlar</button>
+            <button class="btn btn-purple" data-nav="tools">İnteraktif Araçlara Git →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             İNTERAKTİF ARAÇLAR
+             ========================================= -->
+        <section id="view-tools" class="view-section">
+          <div class="chapter-header purple-accent">
+            <div>
+              <span class="badge badge-purple">ELIT • TAKTİKSEL ARAÇLAR</span>
+              <h1 class="chapter-title">İnteraktif Hesaplayıcı ve Takip Araçları</h1>
+              <p class="chapter-subtitle">Notoriety kazanç hesaplayıcısı, Suspicious Door malzeme stok takipçisi (localStorage) ve soygun karşılaştırma tablosu.</p>
+            </div>
+          </div>
+
+          <!-- 1. Notoriety Hesaplayıcı -->
+          <h2 class="block-title">1. Notoriety Fence Satış Hesaplayıcısı</h2>
+          <div class="card-elevated">
+            <div class="grid-2">
+              <div>
+                <label style="font-size:0.82rem; color:var(--text-secondary);">Baz Ganimet Değeri ($)</label>
+                <input id="calcAmount" type="number" class="input-field" value="25000" min="0" step="1000" style="margin:6px 0 10px;" />
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+                  <button class="tab-btn quick-amt" data-amt="5000">5K</button>
+                  <button class="tab-btn quick-amt" data-amt="10000">10K</button>
+                  <button class="tab-btn quick-amt" data-amt="25000">25K</button>
+                  <button class="tab-btn quick-amt" data-amt="50000">50K</button>
+                  <button class="tab-btn quick-amt" data-amt="100000">100K</button>
+                </div>
+                <label style="font-size:0.82rem; color:var(--text-secondary);">Notoriety Seviyesi</label>
+                <div class="filter-tabs" id="calcLevelBtns" style="margin:8px 0 0;">
+                  <button class="tab-btn" data-bonus="0">S1 (%0)</button>
+                  <button class="tab-btn" data-bonus="0.10">S2 (%10)</button>
+                  <button class="tab-btn" data-bonus="0.20">S3 (%20)</button>
+                  <button class="tab-btn" data-bonus="0.35">S4 (%35)</button>
+                  <button class="tab-btn active" data-bonus="0.50">S5 (%50)</button>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; justify-content:center; gap:10px; background:var(--bg-base); border:1px solid var(--border); border-radius:12px; padding:18px;">
+                <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-secondary);">Bonus Tutarı:</span><span id="calcBonusOut" class="font-mono" style="color:var(--emerald); font-weight:700;">+12.500$</span></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--text-secondary);">Toplam Satış Kazancı:</span><span id="calcTotalOut" class="font-mono" style="font-size:1.45rem; color:var(--gold-bright); font-weight:700;">37.500$</span></div>
+                <div style="margin-top:6px;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;"><span>Seviye 1</span><span>Seviye 5 Maks.</span></div>
+                  <div class="progress-bar-track"><div id="calcBar" class="progress-bar-fill" style="width:100%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Suspicious Door Stok Takipçisi -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:26px;">
+            <h2 class="block-title purple" style="margin:0;">2. Suspicious Door Takas & Stok Takipçisi</h2>
+            <button id="resetStockBtn" class="btn btn-outline" style="font-size:0.78rem; padding:6px 12px;">Sayaçları Sıfırla</button>
+          </div>
+          <div class="grid-2" id="stockGrid" style="margin-top:14px;"></div>
+
+          <!-- 3. Soygun Karşılaştırma Tablosu -->
+          <h2 class="block-title emerald">3. Soygun Karşılaştırma Tablosu</h2>
+          <div class="filter-tabs" id="heistTableFilters">
+            <button class="tab-btn active" data-tier="all">Tümü</button>
+            <button class="tab-btn" data-tier="kucuk">Küçük</button>
+            <button class="tab-btn" data-tier="orta">Orta</button>
+            <button class="tab-btn" data-tier="buyuk">Büyük</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hedef</th><th>Seviye</th><th>Temel Ekipman</th><th>Alıcı</th><th>Not / Alarm</th></tr></thead>
+              <tbody id="heistCompareBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Kopyalandı!</div>
+
+  <script>
+    /* ================================
+       VERİ KATMANI
+       ================================ */
+    const MODULES = [
+      { id: 'ch01', num: '01', cat: 'temel', title: 'Oyuna Giriş & Temel Bilgiler', desc: 'Roller, ana bölgeler, 10 adımlı soygun mantığı ve ölümde eşya kaybı tablosu.' },
+      { id: 'ch02', num: '02', cat: 'temel', title: 'Karakter, Envanter & Eşyalar', desc: '5 eşya türü, değer belirleme kriterleri ve 8 önemli ekipman sözlüğü.' },
+      { id: 'ch03', num: '03', cat: 'temel', title: 'Harita, Bölgeler & Noktalar', desc: 'İnteraktif Looty Bay haritası, satış noktaları ve 2 köprü çıkışı.' },
+      { id: 'ch04', num: '04', cat: 'ekonomi', title: 'Para Kazanma & Ekonomi', desc: 'Fence, Smuggler, Sales Center, Notoriety bonusları, banka ve Wipe yönetimi.' },
+      { id: 'ch05', num: '05', cat: 'ekonomi', title: 'Black Market & Takas Sistemi', desc: 'Shipments (H), Suspicious Door tarifleri ve Dolu/Boş ekipman ayrımı.' },
+      { id: 'ch06', num: '06', cat: 'soygun', title: 'Soygun Mantığı & Kaçış', desc: 'Keşif, 3 kişilik ekip düzeni, polise yakalanınca 3 seçenek ve 10 kural.' },
+      { id: 'ch07', num: '07', cat: 'soygun', title: 'Temel & Küçük Soygunlar', desc: 'Market, eczane, elektronik, kuyumcu ve küçük mülk başlangıç rehberi.' },
+      { id: 'ch08', num: '08', cat: 'soygun', title: 'Orta Seviye Soygunlar', desc: 'Benzin istasyonu, mücevher, otel, malikâne ve kargo etkinlikleri.' },
+      { id: 'ch09', num: '09', cat: 'soygun', title: 'Büyük Soygunlar & Özel Ops', desc: 'Banka, Polis Cephaneliği, Sanat Galerisi, Grand Hotel ve Jammer uyarısı.' },
+      { id: 'ch10', num: '10', cat: 'ekip', title: 'İleri Taktikler & Ekip Yönetimi', desc: '4 ekip rolü, Discord iletişim ifadeleri ve operasyon toplantı listesi.' }
+    ];
+
+    const ZONES = {
+      downtown: {
+        name: 'Downtown',
+        badge: 'DOĞU • TİCARET & İŞLETME',
+        color: 'badge-gold',
+        items: ['Looty Bay Bank', 'Gas Station', 'Gun Shop: East', 'Equipment Store: East', 'Jewelry Store: East', 'Electronics Store', 'Pharmacy', 'Rusty Burgers Café', 'Convenience Store'],
+        note: 'Banka soygunu burada bulunur. Fence ve Smuggler\'s Van satış noktaları mevcuttur.'
+      },
+      sunny: {
+        name: 'Sunny Beach',
+        badge: 'BATI • TURİSTİK BÖLGE',
+        color: 'badge-purple',
+        items: ['Grand Hotel', 'Reef Hotel', 'Seasons Hotel', 'Ocean Breeze Café', 'Strip Club', 'Gun Shop: West', 'Equipment Store: West', 'Jewelry Store: West', 'Pharmacy', 'Electronics Store', 'Convenience Store'],
+        note: 'Grand Hotel burada yer alır. Fence ve Smuggler\'s Van satış noktaları mevcuttur.'
+      },
+      parkside: {
+        name: 'Parkside',
+        badge: 'ORTA • RESMİ BÖLGE',
+        color: 'badge-red',
+        items: ['Police Station (Polislik Başvurusu & Cephanelik)', 'Art Gallery (Sanat Galerisi)'],
+        note: 'UYARI: Normal satış noktası (Fence) bulunmaz! Satış rotasını önceden planla.'
+      },
+      loraine: {
+        name: 'Loraine Hills',
+        badge: 'KUZEY • KONUT & YERLEŞİM',
+        color: 'badge-emerald',
+        items: ['Noble\'s Mansion', 'Elite Cottage', 'Cottage No. 3', 'Cottage No. 4', 'Cottage No. 5', 'Fence'],
+        note: 'Ev ve malikâne soygunları için temel bölgedir. Fence noktası bulunur.'
+      },
+      wbridge: {
+        name: 'West Bridge',
+        badge: 'BATI ÇIKIŞI',
+        color: 'badge-emerald',
+        items: ['Sunny Beach tarafındaki ana şehir çıkışı'],
+        note: 'Suçlu statüsünden çıkmak için şehri bu köprüden terk edebilirsin.'
+      },
+      ebridge: {
+        name: 'East Bridge',
+        badge: 'DOĞU ÇIKIŞI',
+        color: 'badge-emerald',
+        items: ['Downtown tarafındaki ana şehir çıkışı'],
+        note: 'Suçlu statüsünden çıkmak için şehri bu köprüden terk edebilirsin.'
+      }
+    };
+
+    const MAP_STEPS = [
+      'Önce Downtown bölgesini gez.',
+      'Bankanın ve mağazaların yerlerini öğren.',
+      'Sunny Beach bölgesine geç.',
+      'Otelleri ve satış noktalarını keşfet.',
+      'Parkside\'daki polis merkezini ve sanat galerisini bul.',
+      'Loraine Hills bölgesindeki evleri incele.',
+      'Dört Fence noktasını öğren.',
+      'İki şehir çıkışını da (West/East Bridge) ezberle.',
+      'Lenny\'s Motel ve şehir dışındaki bölgeleri keşfet.'
+    ];
+
+    const HEIST_RULES = [
+      'Hedefi belirle.',
+      'Bölgeyi maskesiz keşfet.',
+      'Gerekli ekipmanları hazırla.',
+      'Çantada boş alan bırak.',
+      'Kaçış aracını çıkış yönüne konumlandır.',
+      'Alarm ve güvenlik sistemlerini kontrol et.',
+      'Soygunu gerçekleştir.',
+      'Ganimetleri güvenli şekilde çıkar.',
+      'Doğru alıcıya satış yap (parayı tezgâhtan hemen al!).',
+      'Kazancını bankada güvence altına al.'
+    ];
+
+    const MEETING_QUESTIONS = [
+      'Hangi hedefe gidilecek?',
+      'Soygun için hangi ekipmanlar gerekiyor?',
+      'Kim hangi görevi üstlenecek?',
+      'Kaçış aracı kimde olacak?',
+      'Ganimetleri kim taşıyacak?',
+      'Operasyon başarısız olursa ne yapılacak?'
+    ];
+
+    const STOCK_RECIPES = [
+      {
+        id: 'drill',
+        title: 'Drill (Matkap)',
+        sub: 'Looty Bay Bank ana kasası',
+        reqs: [
+          { key: 'epic_cam', label: 'Dolu Epic Action Camera', target: 1, step: 1 },
+          { key: 'usb', label: 'Dolu USB Hacking Tool', target: 2, step: 1 },
+          { key: 'cash_drill', label: 'Nakit ($)', target: 50000, step: 5000 }
+        ]
+      },
+      {
+        id: 'cutter',
+        title: 'Glass Cutter (Cam Kesici)',
+        sub: 'Art Gallery vitrini (tek kullanımlık)',
+        reqs: [{ key: 'tablet', label: 'Dolu Code Tablet', target: 3, step: 1 }]
+      },
+      {
+        id: 'armory',
+        title: 'Armory ID Card',
+        sub: 'Police Station cephaneliği',
+        reqs: [{ key: 'evidence', label: 'Evidence', target: 20, step: 1 }]
+      },
+      {
+        id: 'vault',
+        title: 'Bank Gold Vault ID Card',
+        sub: 'Banka özel altın kasası',
+        reqs: [{ key: 'depkey', label: 'Dolu Deposit Box Keys', target: 1, step: 1 }]
+      }
+    ];
+
+    const HEIST_TABLE = [
+      { name: 'Market / Küçük Dükkân', tier: 'kucuk', equip: 'Mask, Çanta', buyer: 'Fence', note: 'Alarm kapatılamıyorsa hızlı çık' },
+      { name: 'Eczane', tier: 'kucuk', equip: 'Mask, Lockpick', buyer: 'Fence', note: 'Dolap ve rafları tara' },
+      { name: 'Elektronik Mağazası', tier: 'kucuk', equip: 'Lockpick', buyer: 'Fence', note: 'Küçük/değerli eşya öncelikli' },
+      { name: 'Kuyumcu', tier: 'kucuk', equip: 'Lockpick, (Glass Cutter)', buyer: 'Fence', note: 'Hazırlıksız girme' },
+      { name: 'Benzin İstasyonu', tier: 'orta', equip: 'Mask, Lockpick', buyer: 'Fence', note: 'Hızlı gir-çık' },
+      { name: 'Büyük Ev / Malikâne', tier: 'orta', equip: 'Anahtar, Lockpick', buyer: 'Fence', note: 'Anahtarları hemen satma' },
+      { name: 'Değerli Kargo Etkinliği', tier: 'orta', equip: 'Araç, Silah', buyer: 'Smuggler', note: 'Şehir duyurusu • PvP riski' },
+      { name: 'Police Station Cephanelik', tier: 'buyuk', equip: 'Armory ID Card (20 Evidence)', buyer: 'Kullanım / Fence', note: 'Şehir alarmı! Keycard ≠ Armory' },
+      { name: 'Art Gallery (Fabergé Egg)', tier: 'buyuk', equip: 'Glass Cutter (tek kullanımlık)', buyer: 'Fence / Özel', note: '3 dolu Code Tablet gerekir' },
+      { name: 'Looty Bay Bank', tier: 'buyuk', equip: 'Drill, Gold Vault Card, Mini Drill', buyer: 'Fence / Smuggler', note: 'Şehir alarmı! Çok gürültülü' },
+      { name: 'Grand Hotel', tier: 'buyuk', equip: 'Lockpick, Mini Drill, Keycard', buyer: 'Fence', note: 'Ekiple alan paylaşımı' },
+      { name: 'Grand Hotel Sergi Aracı', tier: 'buyuk', equip: 'Jammer', buyer: '-', note: 'UYARI: Jammer elde edilemiyor (19 Ara 2026)' }
+    ];
+
+    /* ================================
+       LOCALSTORAGE YARDIMCISI
+       ================================ */
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeStore(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) { /* sessiz geç */ }
+    }
+
+    let completed = readStore('elit_completed_v1', []);
+    let stockState = readStore('elit_stock_v1', {});
+
+    /* ================================
+       TOAST & COPY
+       ================================ */
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kopyalandı: "' + text + '"');
+      } catch (e) {
+        showToast('Kopyalanamadı');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ================================
+       NAVİGASYON (SPA)
+       ================================ */
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    function closeMobileMenu() {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+
+    function navigateTo(viewId) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.sidebar .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === viewId);
+      });
+
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn) {
+        navigateTo(navBtn.dataset.nav);
+        return;
+      }
+
+      const compBtn = e.target.closest('.complete-btn');
+      if (compBtn) {
+        const ch = compBtn.dataset.chapter;
+        if (completed.includes(ch)) {
+          completed = completed.filter(x => x !== ch);
+        } else {
+          completed.push(ch);
+        }
+        writeStore('elit_completed_v1', completed);
+        syncProgressUI();
+        return;
+      }
+
+      const accTrigger = e.target.closest('.acc-trigger');
+      if (accTrigger) {
+        accTrigger.closest('.acc-item').classList.toggle('open');
+        return;
+      }
+
+      const phraseBtn = e.target.closest('.phrase-btn');
+      if (phraseBtn) {
+        copyText(phraseBtn.dataset.phrase);
+      }
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.add('open');
+      backdrop.classList.add('open');
+    });
+    backdrop.addEventListener('click', closeMobileMenu);
+
+    /* ================================
+       İLERLEME & ANA SAYFA IZGARASI
+       ================================ */
+    function renderModuleGrid(filter = 'all') {
+      const grid = document.getElementById('moduleGrid');
+      const list = filter === 'all' ? MODULES : MODULES.filter(m => m.cat === filter);
+      grid.innerHTML = list.map(m => {
+        const done = completed.includes(m.id);
+        return `
+          <button class="mod-card" data-nav="${m.id}">
+            <div class="mod-card-top">
+              <span class="badge ${m.cat === 'ekip' || m.id === 'ch09' || m.id === 'ch05' ? 'badge-purple' : 'badge-gold'}">BÖLÜM ${m.num}</span>
+              ${done ? '<span class="badge badge-emerald">✓ Tamamlandı</span>' : ''}
+            </div>
+            <div class="mod-card-title">${m.title}</div>
+            <div class="mod-card-desc">${m.desc}</div>
+          </button>`;
+      }).join('');
+    }
+
+    function syncProgressUI() {
+      const count = completed.length;
+      document.getElementById('progressText').textContent = `${count} / 10`;
+      document.getElementById('progressFill').style.width = `${(count / 10) * 100}%`;
+
+      document.querySelectorAll('.sidebar .nav-item[data-nav^="ch"]').forEach(el => {
+        el.classList.toggle('is-done', completed.includes(el.dataset.nav));
+      });
+
+      document.querySelectorAll('.complete-btn').forEach(btn => {
+        const done = completed.includes(btn.dataset.chapter);
+        btn.classList.toggle('done', done);
+        btn.textContent = done ? '✓ Tamamlandı' : '✓ Tamamlandı Olarak İşaretle';
+      });
+
+      const activeFilter = document.querySelector('#homeFilters .tab-btn.active')?.dataset.filter || 'all';
+      renderModuleGrid(activeFilter);
+    }
+
+    document.querySelectorAll('#homeFilters .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#homeFilters .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderModuleGrid(btn.dataset.filter);
+      });
+    });
+
+    /* ================================
+       EŞYA TÜRÜ FİLTRESİ (BÖLÜM 02)
+       ================================ */
+    document.querySelectorAll('#itemTypeTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#itemTypeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.itemcat;
+        document.querySelectorAll('#itemTypeGrid [data-cat]').forEach(card => {
+          card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+        });
+      });
+    });
+
+    /* ================================
+       İNTERAKTİF HARİTA (BÖLÜM 03)
+       ================================ */
+    function renderZoneDetail(zoneKey) {
+      const z = ZONES[zoneKey];
+      if (!z) return;
+      document.getElementById('zoneDetailCard').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div class="card-title" style="margin:0; font-size:1.25rem;">${z.name}</div>
+          <span class="badge ${z.color}">${z.badge}</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          ${z.items.map(i => `<span class="badge badge-neutral" style="font-family:Inter,sans-serif; font-size:0.8rem; color:var(--text-primary);">${i}</span>`).join('')}
+        </div>
+        <p style="font-size:0.88rem; color:var(--text-secondary);">${z.note}</p>
+      `;
+    }
+
+    document.querySelectorAll('.map-zone').forEach(z => {
+      z.addEventListener('click', () => {
+        document.querySelectorAll('.map-zone').forEach(x => x.classList.remove('active'));
+        z.classList.add('active');
+        renderZoneDetail(z.dataset.zone);
+      });
+    });
+    renderZoneDetail('downtown');
+
+    /* ================================
+       CHECKLISTLER
+       ================================ */
+    function mountChecklist(elId, items) {
+      const wrap = document.getElementById(elId);
+      wrap.innerHTML = items.map(t => `
+        <label class="check-row">
+          <input type="checkbox" />
+          <span>${t}</span>
+        </label>
+      `).join('');
+      wrap.addEventListener('change', (e) => {
+        if (e.target.type === 'checkbox') {
+          e.target.closest('.check-row').classList.toggle('checked', e.target.checked);
+        }
+      });
+    }
+    mountChecklist('mapChecklist', MAP_STEPS);
+    mountChecklist('heistRuleChecklist', HEIST_RULES);
+    mountChecklist('meetingChecklist', MEETING_QUESTIONS);
+
+    /* ================================
+       NOTORIETY HESAPLAYICI (04 + ARAÇLAR)
+       ================================ */
+    function formatUSD(n) {
+      return Math.round(n).toLocaleString('tr-TR') + '$';
+    }
+
+    // Mini (Ch 04)
+    function updateMiniCalc() {
+      const val = parseFloat(document.getElementById('miniNotorietyVal').value) || 0;
+      const bonus = parseFloat(document.getElementById('miniNotorietyLvl').value) || 0;
+      document.getElementById('miniNotorietyOut').textContent = formatUSD(val * (1 + bonus));
+    }
+    document.getElementById('miniNotorietyVal').addEventListener('input', updateMiniCalc);
+    document.getElementById('miniNotorietyLvl').addEventListener('change', updateMiniCalc);
+
+    // Full (Tools)
+    let currentBonus = 0.50;
+    function updateFullCalc() {
+      const amt = Math.max(0, parseFloat(document.getElementById('calcAmount').value) || 0);
+      const bonusVal = amt * currentBonus;
+      document.getElementById('calcBonusOut').textContent = '+' + formatUSD(bonusVal);
+      document.getElementById('calcTotalOut').textContent = formatUSD(amt + bonusVal);
+      document.getElementById('calcBar').style.width = ((currentBonus / 0.50) * 100) + '%';
+    }
+    document.getElementById('calcAmount').addEventListener('input', updateFullCalc);
+    document.querySelectorAll('.quick-amt').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById('calcAmount').value = b.dataset.amt;
+        updateFullCalc();
+      });
+    });
+    document.querySelectorAll('#calcLevelBtns .tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#calcLevelBtns .tab-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        currentBonus = parseFloat(b.dataset.bonus);
+        updateFullCalc();
+      });
+    });
+    updateFullCalc();
+
+    /* ================================
+       SUSPICIOUS DOOR STOK TAKİPÇİSİ
+       ================================ */
+    function renderStock() {
+      const grid = document.getElementById('stockGrid');
+      grid.innerHTML = STOCK_RECIPES.map(r => {
+        const allReady = r.reqs.every(req => (stockState[req.key] || 0) >= req.target);
+        return `
+          <div class="card-elevated" style="border-color:${allReady ? 'rgba(16,185,129,0.55)' : 'var(--border-strong)'};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="card-title" style="margin-bottom:2px;">${r.title}</div>
+                <div style="font-size:0.78rem; color:var(--text-secondary);">${r.sub}</div>
+              </div>
+              <span class="badge ${allReady ? 'badge-emerald' : 'badge-neutral'}">${allReady ? 'HAZIR!' : 'EKSİK'}</span>
+            </div>
+            ${r.reqs.map(req => {
+              const cur = stockState[req.key] || 0;
+              return `
+                <div class="counter-row">
+                  <div>
+                    <div style="font-size:0.82rem; font-weight:600;">${req.label}</div>
+                    <div class="font-mono" style="font-size:0.76rem; color:${cur >= req.target ? 'var(--emerald)' : 'var(--gold-bright)'};">${cur.toLocaleString('tr-TR')} / ${req.target.toLocaleString('tr-TR')}</div>
+                  </div>
+                  <div class="counter-controls">
+                    <button class="counter-btn" data-skey="${req.key}" data-delta="${-req.step}">−</button>
+                    <button class="counter-btn" data-skey="${req.key}" data-delta="${req.step}">+</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('stockGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.counter-btn');
+      if (!btn) return;
+      const key = btn.dataset.skey;
+      const delta = parseInt(btn.dataset.delta, 10);
+      stockState[key] = Math.max(0, (stockState[key] || 0) + delta);
+      writeStore('elit_stock_v1', stockState);
+      renderStock();
+    });
+
+    document.getElementById('resetStockBtn').addEventListener('click', () => {
+      stockState = {};
+      writeStore('elit_stock_v1', stockState);
+      renderStock();
+      showToast('Takas sayaçları sıfırlandı.');
+    });
+    renderStock();
+
+    /* ================================
+       SOYGUN KARŞILAŞTIRMA TABLOSU
+       ================================ */
+    function renderHeistTable(tier = 'all') {
+      const body = document.getElementById('heistCompareBody');
+      const rows = tier === 'all' ? HEIST_TABLE : HEIST_TABLE.filter(h => h.tier === tier);
+      const tierBadge = {
+        kucuk: '<span class="badge badge-emerald">Küçük</span>',
+        orta: '<span class="badge badge-gold">Orta</span>',
+        buyuk: '<span class="badge badge-purple">Büyük</span>'
+      };
+      body.innerHTML = rows.map(h => `
+        <tr>
+          <td><strong>${h.name}</strong></td>
+          <td>${tierBadge[h.tier]}</td>
+          <td class="font-mono" style="font-size:0.8rem;">${h.equip}</td>
+          <td>${h.buyer}</td>
+          <td style="font-size:0.82rem; color:${h.name.includes('Sergi') ? '#fca5a5' : 'var(--text-secondary)'};">${h.note}</td>
+        </tr>`).join('');
+    }
+    document.querySelectorAll('#heistTableFilters .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#heistTableFilters .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHeistTable(btn.dataset.tier);
+      });
+    });
+    renderHeistTable('all');
+
+    /* ================================
+       CANLI ARAMA (TÜM BÖLÜMLERDE)
+       ================================ */
+    const searchInput = document.getElementById('globalSearch');
+    const searchResults = document.getElementById('searchResults');
+
+    const SEARCH_INDEX = MODULES.map(m => {
+      const el = document.getElementById('view-' + m.id);
+      return {
+        id: m.id,
+        label: `${m.num} – ${m.title}`,
+        text: el ? el.innerText.replace(/\s+/g, ' ').trim() : m.desc
+      };
+    });
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (q.length < 2) {
+        searchResults.classList.remove('open');
+        return;
+      }
+      const hits = SEARCH_INDEX.filter(item =>
+        item.label.toLowerCase().includes(q) || item.text.toLowerCase().includes(q)
+      );
+      if (!hits.length) {
+        searchResults.innerHTML = '<div style="padding:14px; font-size:0.84rem; color:var(--text-muted);">Eşleşen sonuç bulunamadı.</div>';
+      } else {
+        searchResults.innerHTML = hits.map(h => {
+          const idx = h.text.toLowerCase().indexOf(q);
+          const start = Math.max(0, idx - 35);
+          const snippet = h.text.slice(start, start + 110) + '...';
+          return `
+            <button class="search-hit" data-jump="${h.id}">
+              <div class="search-hit-top"><span class="badge badge-gold">${h.label.split(' ')[0]}</span><span>${h.label}</span></div>
+              <div class="search-hit-snippet">${snippet}</div>
+            </button>`;
+        }).join('');
+      }
+      searchResults.classList.add('open');
+    });
+
+    searchResults.addEventListener('click', (e) => {
+      const hit = e.target.closest('.search-hit');
+      if (!hit) return;
+      const id = hit.dataset.jump;
+      searchResults.classList.remove('open');
+      searchInput.value = '';
+      navigateTo(id);
+      const header = document.querySelector(`#view-${id} .chapter-header`);
+      if (header) {
+        header.classList.remove('search-pulse');
+        void header.offsetWidth;
+        header.classList.add('search-pulse');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+    });
+
+    /* Başlangıç Senkronizasyonu */
+    syncProgressUI();
+  </script>
+</body>
+</html>
