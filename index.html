@@ -1648,6 +1648,77 @@
         <!-- =========================================
              BÖLÜM 03
              ========================================= -->
+        <!-- ELIT ROB RUN - INTERAKTİF HARİTA MODÜLÜ -->
+<section class="elit-map-box" id="elit-harita">
+  <div class="elit-map-head">
+    <h3>Looty Bay Taktik Haritası</h3>
+    <div class="elit-map-filters">
+      <button type="button" class="elit-map-btn active" onclick="elitFilterMap('all', this)">Tümü</button>
+      <button type="button" class="elit-map-btn" onclick="elitFilterMap('downtown', this)">Downtown</button>
+      <button type="button" class="elit-map-btn" onclick="elitFilterMap('sunny', this)">Sunny Beach</button>
+      <button type="button" class="elit-map-btn" onclick="elitFilterMap('parkside', this)">Parkside</button>
+      <button type="button" class="elit-map-btn" onclick="elitFilterMap('loraine', this)">Loraine Hills</button>
+      <button type="button" class="elit-map-btn" onclick="elitFilterMap('cikis', this)">Köprü Çıkışları</button>
+    </div>
+  </div>
+
+  <div class="elit-map-stage" id="elitMapStage">
+    <img src="./looty-bay.png" alt="Looty Bay Haritası" id="elitMapImg" onclick="elitOpenZoom(event)" />
+    <!-- Örnek pinler: Kendi görselinde Shift + Tık ile çıkan yüzdeleri buraya yaz -->
+    <span class="elit-pin" data-zone="downtown" style="left:75%; top:33%;" title="Looty Bay Bank">Banka</span>
+    <span class="elit-pin" data-zone="parkside" style="left:51%; top:66%;" title="Police Station">Polis</span>
+    <span class="elit-pin" data-zone="parkside" style="left:52%; top:56%;" title="Art Gallery">Galeri</span>
+    <span class="elit-pin" data-zone="sunny" style="left:28%; top:52%;" title="Grand Hotel">Grand Hotel</span>
+    <span class="elit-pin" data-zone="loraine" style="left:28%; top:24%;" title="Loraine Hills Konutlar">Villalar</span>
+    <span class="elit-pin elit-pin-exit" data-zone="cikis" style="left:6%; top:71%;" title="West Bridge">Batı Çıkış</span>
+    <span class="elit-pin elit-pin-exit" data-zone="cikis" style="left:94%; top:71%;" title="East Bridge">Doğu Çıkış</span>
+  </div>
+
+  <p class="elit-map-tip">Haritayı büyütmek için görsele tıkla. Kendi pin koordinatını görmek için <strong>Shift + Tık</strong> yap.</p>
+  <div class="elit-map-coord" id="elitMapCoord"></div>
+</section>
+
+<div class="elit-zoom-bg" id="elitZoomBg" onclick="this.style.display='none'">
+  <img src="./looty-bay.png" alt="Looty Bay Büyük Harita" />
+</div>
+
+<style>
+  .elit-map-box { background:#0e0e12; border:1px solid #d4af37; border-radius:12px; padding:16px; margin:24px 0; color:#f4f4f6; font-family:inherit; }
+  .elit-map-head { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .elit-map-head h3 { margin:0; color:#d4af37; font-size:1.15rem; }
+  .elit-map-filters { display:flex; flex-wrap:wrap; gap:6px; }
+  .elit-map-btn { background:#181820; color:#ddd; border:1px solid #3a3a48; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.85rem; }
+  .elit-map-btn.active { background:#d4af37; color:#0b0b0e; border-color:#d4af37; font-weight:700; }
+  .elit-map-stage { position:relative; width:100%; overflow:hidden; border-radius:8px; border:1px solid #2b2b36; }
+  .elit-map-stage img { width:100%; display:block; cursor:zoom-in; }
+  .elit-pin { position:absolute; transform:translate(-50%,-50%); background:#0b0b0e; color:#ffd75e; border:1.5px solid #d4af37; padding:2px 6px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; pointer-events:none; box-shadow:0 2px 6px rgba(0,0,0,0.8); }
+  .elit-pin-exit { border-color:#a855f7; color:#e9d5ff; }
+  .elit-pin.hidden { display:none; }
+  .elit-map-tip { font-size:0.82rem; color:#aaa; margin:10px 0 0; }
+  .elit-map-coord { margin-top:6px; font-size:0.85rem; color:#ffd75e; font-family:monospace; }
+  .elit-zoom-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; padding:20px; overflow:auto; cursor:zoom-out; text-align:center; }
+  .elit-zoom-bg img { max-width:none; width:1400px; height:auto; border:1px solid #d4af37; border-radius:8px; }
+</style>
+
+<script>
+  function elitFilterMap(zone, btn) {
+    document.querySelectorAll('.elit-map-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.elit-pin').forEach(pin => {
+      pin.classList.toggle('hidden', zone !== 'all' && pin.dataset.zone !== zone);
+    });
+  }
+  function elitOpenZoom(e) {
+    if (e.shiftKey) {
+      const r = e.target.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width * 100).toFixed(1);
+      const y = ((e.clientY - r.top) / r.height * 100).toFixed(1);
+      document.getElementById('elitMapCoord').textContent = 'Yeni pin konumu -> left:' + x + '%; top:' + y + '%;';
+      return;
+    }
+    document.getElementById('elitZoomBg').style.display = 'block';
+  }
+</script>
         <section id="view-ch03" class="view-section">
           <div class="chapter-header">
             <div>
